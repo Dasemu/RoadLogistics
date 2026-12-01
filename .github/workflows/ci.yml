@@ -1,0 +1,19 @@
+name: CI
+
+# Light checks for PRs; the full Unreal build lives in build.yml.
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate plugin descriptor
+        run: python3 -m json.tool RoadLogistics.uplugin > /dev/null
