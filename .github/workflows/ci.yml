@@ -1,19 +1,24 @@
 name: CI
 
-# Light checks for PRs; the full Unreal build lives in build.yml.
+# Light checks on every push to every branch and on every pull request; the full Unreal build
+# (needs secrets) lives in build.yml.
 on:
-  pull_request:
-    branches: [development, main]
   push:
-    branches: [development, main]
+  pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  ci:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate plugin descriptor
-        run: python3 -m json.tool RoadLogistics.uplugin > /dev/null
+      - name: Validate plugin descriptor and Build.cs/config presence
+        run: |
+          set -euo pipefail
+          python3 -m json.tool RoadLogistics.uplugin > /dev/null
+          test -f Source/RoadLogistics/RoadLogistics.Build.cs
+          test -f Config/PluginSettings.ini
+      - name: No merge-conflict markers
+        run: "! git grep -nE '^(<<<<<<<|>>>>>>>) ' -- . ':!*.md'"
